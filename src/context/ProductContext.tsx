@@ -107,8 +107,8 @@ export const ProductProvider: React.FC<ProductProviderProps> = ({ children }) =>
       const filteredProducts = filterPartsBySku(productsWithDetails);
       console.log(`Filtered products count: ${filteredProducts.length}`);
       
-      // If no products remain after filtering and we're on page 1, try to fetch more
-      if (filteredProducts.length === 0 && page === 1 && productsWithDetails.length > 0) {
+      // If no products remain after filtering and we're on page 1 AND no category is selected (homepage), try to fetch more
+      if (filteredProducts.length === 0 && page === 1 && productsWithDetails.length > 0 && !category) {
         console.log('No products found after SKU filtering on page 1, trying to fetch more pages...');
         
         // Try to fetch from multiple pages to get valid products
