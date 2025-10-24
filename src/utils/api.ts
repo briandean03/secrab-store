@@ -60,6 +60,19 @@ function filterParts(parts: Part[], filters: SearchFilters): Part[] {
   });
 }
 
+export function filterPartsBySku(parts: Part[]): Part[] {
+  console.log('filterPartsBySku called with', parts.length, 'parts');
+  const result = parts.filter(part => {
+    const shouldInclude = !part.sku.startsWith('102');
+    if (!shouldInclude) {
+      console.log('Filtering out SKU:', part.sku);
+    }
+    return shouldInclude;
+  });
+  console.log('filterPartsBySku returning', result.length, 'parts');
+  return result;
+}
+
 // Create an Axios instance with the base URL and authorization headers
 const apiClient = axios.create({
   baseURL: `${import.meta.env.VITE_API_BASE_URL}/wp-json/wc/v3`,
@@ -184,4 +197,3 @@ export async function createPart(part: Omit<Part, 'id' | 'createdAt' | 'updatedA
   sampleParts.push(newPart);
   return newPart;
 }
-
