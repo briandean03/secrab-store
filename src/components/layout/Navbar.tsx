@@ -11,7 +11,7 @@ import Logo from '../Logo';
 import AuthModal from '../auth/AuthModal';
 
 export default function Navbar() {
-  const [isOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup'>('signup');
   const { items } = useCart();
@@ -40,7 +40,9 @@ export default function Navbar() {
           <div className="flex justify-between h-16">
             <div className="flex items-center">
               <Link to="/" className="flex items-center space-x-2">
-                <Logo />
+                <div className="hidden sm:block">
+                  <Logo />
+                </div>
                 <span className="text-xl sm:text-2xl font-bold text-[#40E0D0]">SECRAB</span>
               </Link>
             </div>
@@ -96,21 +98,19 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Mobile menu button */}
+            {/* Mobile menu */}
             <div className="md:hidden flex items-center space-x-2">
               <Link
                 to="/"
-                className="text-gray-700 dark:text-gray-300 hover:text-[#40E0D0] dark:hover:text-[#40E0D0]"
+                className="text-gray-700 dark:text-gray-300 hover:text-[#40E0D0] dark:hover:text-[#40E0D0] p-1"
               >
                 <LuLayoutDashboard className="h-5 w-5" />
               </Link>
-              <LanguageSelector />
-              <CurrencySelector />
               <ThemeToggle />
               <Link to="/cart" className="relative p-1">
                 <LuShoppingCart className="h-5 w-5 text-gray-700 dark:text-gray-300" />
                 {itemCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-[#40E0D0] text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium">
+                  <span className="absolute -top-1 -right-1 bg-[#40E0D0] text-white text-xs rounded-full h-4 w-4 flex items-center justify-center font-medium">
                     {itemCount}
                   </span>
                 )}
@@ -118,48 +118,63 @@ export default function Navbar() {
               {!user && (
                 <button
                   onClick={() => handleAuthClick('signup')}
-                  className="px-2 py-1 text-xs font-medium bg-[#40E0D0] text-white rounded hover:bg-[#20B2AA]"
+                  className="px-3 py-1.5 text-sm font-medium bg-[#40E0D0] text-white rounded-md hover:bg-[#20B2AA] transition-colors"
                 >
                   {t('nav.signup')}
                 </button>
               )}
-              {/* Mobile menu button removed on phones as requested */}
+              {/* Hamburger menu button */}
+              <button
+                onClick={() => setIsOpen(!isOpen)}
+                className="p-2 text-gray-700 dark:text-gray-300 hover:text-[#40E0D0] dark:hover:text-[#40E0D0]"
+              >
+                <div className="w-5 h-5 flex flex-col justify-center space-y-1">
+                  <div className="h-0.5 bg-current transition-all duration-300"></div>
+                  <div className="h-0.5 bg-current transition-all duration-300"></div>
+                  <div className="h-0.5 bg-current transition-all duration-300"></div>
+                </div>
+              </button>
             </div>
           </div>
 
-          {/* Mobile menu */}
+          {/* Mobile dropdown menu */}
           {isOpen && (
             <div className="md:hidden">
               <div className="fixed left-0 right-0 top-16 z-50 max-h-[calc(100vh-4rem)] overflow-y-auto px-2 pt-2 pb-4 space-y-1 sm:px-3 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-lg">
+                <div className="flex items-center justify-between px-3 py-2">
+                  <span className="text-sm text-gray-700 dark:text-gray-300">Language</span>
+                  <LanguageSelector />
+                </div>
+                <div className="flex items-center justify-between px-3 py-2">
+                  <span className="text-sm text-gray-700 dark:text-gray-300">Currency</span>
+                  <CurrencySelector />
+                </div>
+
                 {user ? (
                   <>
+                    <div className="border-t border-gray-200 dark:border-gray-700 my-2"></div>
                     <Link
                       to="/profile"
                       className="block px-3 py-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-[#40E0D0] dark:hover:text-[#40E0D0] transition-colors"
+                      onClick={() => setIsOpen(false)}
                     >
                       {t('nav.profile')}
                     </Link>
                     <Link
                       to="/orders"
                       className="block px-3 py-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-[#40E0D0] dark:hover:text-[#40E0D0] transition-colors"
+                      onClick={() => setIsOpen(false)}
                     >
                       {t('nav.orders')}
                     </Link>
                     <button
-                      onClick={signOut}
+                      onClick={() => { signOut(); setIsOpen(false); }}
                       className="block w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-[#40E0D0] dark:hover:text-[#40E0D0] transition-colors"
                     >
                       {t('nav.signout')}
                     </button>
                   </>
-                ) : (
-                  <button
-                    onClick={() => handleAuthClick('signup')}
-                    className="block w-full px-3 py-2 text-center rounded-lg bg-[#40E0D0] text-white hover:bg-[#20B2AA] transition-colors"
-                  >
-                    {t('nav.signup')}
-                  </button>
-                )}
+                ) : null}
               </div>
             </div>
           )}

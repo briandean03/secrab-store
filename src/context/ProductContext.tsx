@@ -102,85 +102,10 @@ export const ProductProvider: React.FC<ProductProviderProps> = ({ children }) =>
       });
 
       // Apply SKU filtering
-      console.log(`Original products count: ${productsWithDetails.length}`);
-      console.log('Sample SKUs:', productsWithDetails.slice(0, 3).map((p: Part) => p.sku));
       const filteredProducts = filterPartsBySku(productsWithDetails);
-      console.log(`Filtered products count: ${filteredProducts.length}`);
-      
-      // If no products remain after filtering and we're on page 1 AND no category is selected (homepage), try to fetch more
-      if (filteredProducts.length === 0 && page === 1 && productsWithDetails.length > 0 && !category) {
-        console.log('No products found after SKU filtering on page 1, trying to fetch more pages...');
-        
-        // Try to fetch from multiple pages to get valid products
-        let allValidProducts: Part[] = [];
-        let currentPage = 2; // Start from page 2 since we already processed page 1
-        const maxPagesToTry = Math.min(10, totalPages); // Try up to 10 pages since you have many
-        
-        while (allValidProducts.length < perPage && currentPage <= maxPagesToTry) {
-          try {
-            console.log(`Fetching page ${currentPage} for valid products...`);
-            const pageResponse = await axios.get(`${import.meta.env.VITE_API_URL}/products`, {
-              headers: {
-                'Authorization': `Basic ${import.meta.env.VITE_WOOCOMMERCE_API_KEY}`,
-                'Content-Type': 'application/json'
-              },
-              params: {
-                ...params,
-                page: currentPage,
-                per_page: perPage
-              }
-            });
-            
-            const pageProductsWithDetails = pageResponse.data.map((product: Part) => {
-              const parser = new DOMParser();
-              const doc = parser.parseFromString(product.short_description || '', 'text/html');
-
-              function getTextContent(label: string) {
-                const element = Array.from(doc.querySelectorAll('p.Body b')).find(
-                  (b) => b?.textContent?.trim() === label
-                );
-                return element?.nextSibling?.textContent?.trim() || '';
-              }
-
-              const year = getTextContent("YEAR:");
-              const mnfId = product.meta_data?.find(meta => meta.key === 'MNF_ID')?.value;
-
-              return {
-                ...product,
-                productDescription: doc.querySelector('p em')?.textContent || '',
-                brand: getTextContent("BRAND:"),
-                model: getTextContent("MODEL:"),
-                engine: getTextContent("ENGINE:"),
-                fuelType: getTextContent("FUEL TYPE:"),
-                transmission: getTextContent("TRANSMISSION:"),
-                startYear: year?.split('-')[0] || '',
-                endYear: year?.split('-')[1] || '',
-                mnfId: mnfId || ''
-              };
-            });
-            
-            console.log(`Page ${currentPage}: Found ${pageProductsWithDetails.length} products`);
-            const pageFilteredProducts = filterPartsBySku(pageProductsWithDetails);
-            console.log(`Page ${currentPage}: ${pageFilteredProducts.length} products after SKU filtering`);
-            
-            allValidProducts = [...allValidProducts, ...pageFilteredProducts];
-            currentPage++;
-          } catch (pageError) {
-            console.error(`Error fetching page ${currentPage}:`, pageError);
-            break;
-          }
-        }
-        
-        // Use the collected valid products, limited to perPage
-        const finalProducts = allValidProducts.slice(0, perPage);
-        setProducts(finalProducts);
-        console.log(`Final result: Found ${finalProducts.length} valid products after checking ${currentPage - 2} additional pages`);
-      } else {
-        setProducts(filteredProducts);
-      }
-      
-      setTotalProducts(totalItems); // Keep original total for pagination
-      setTotalPages(totalPages); // Keep original pagination
+      setProducts(filteredProducts);
+      setTotalProducts(filteredProducts.length);
+      setTotalPages(Math.ceil(totalItems / perPage));
     } catch (err) {
       console.error("Failed to fetch products:", err);
       setError(err instanceof Error ? err : new Error('Failed to fetch products'));
